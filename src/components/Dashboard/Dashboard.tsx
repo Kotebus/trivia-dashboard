@@ -1,7 +1,7 @@
 import {type JSX, useMemo} from "react";
 import useSWR, {type Fetcher} from "swr";
 import {API_CONFIG} from "../../api/ApiConfig.ts";
-import {fetchQuestions} from "../../api/TriviaApi.ts";
+import {fetchQuestions as defaultFetchQuestions, type FetchQuestions} from "../../api/TriviaApi.ts";
 import type {SortingType} from "../../AppConfig.ts";
 import type {DataItem, DataItemFieldSelectorType} from "../../types/DataItem.ts";
 import {getDataWithCounts, getHtmlDecodedMainSliceData} from "../../utils.ts";
@@ -16,16 +16,21 @@ interface DashboardProps {
     allDataLabel: string;
     sourceData?: DataItem[];
     sortingType: SortingType;
+    fetchQuestions?: FetchQuestions;
 }
-
-const fetcher: Fetcher<DataItem[], [string, number]> = ([, amount]) => fetchQuestions(amount);
 
 export const Dashboard = ({
                               fetchDataAmount,
                               allDataLabel,
                               sourceData,
-                              sortingType
+                              sortingType,
+                              fetchQuestions,
                           }: DashboardProps): JSX.Element => {
+
+    const effectiveFetchQuestions: FetchQuestions = fetchQuestions ?? defaultFetchQuestions;
+
+    const fetcher: Fetcher<DataItem[], [string, number]> = ([, amount]) =>
+        effectiveFetchQuestions(amount);
 
     const {data, isLoading, error} = useSWR<DataItem[], Error>(
         sourceData ? null : [API_CONFIG.QUESTIONS_REQUEST_KEY, fetchDataAmount],

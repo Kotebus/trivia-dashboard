@@ -69,6 +69,13 @@ export const getHtmlDecodedMainSliceData =
             }));
     }
 
-const checkMediaQuery = (query: string) => window?.matchMedia?.(query).matches;
-export const getIsHighContrast = () => checkMediaQuery("(prefers-contrast: more)");
-export const getIsMotionReduced = () => checkMediaQuery("(prefers-reduced-motion: reduce)");
+const checkMediaQuery = (query: string): boolean => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return false;
+    }
+
+    return window.matchMedia(query).matches;
+};
+
+export const getIsHighContrast = (): boolean => checkMediaQuery("(prefers-contrast: more)");
+export const getIsMotionReduced = (): boolean => checkMediaQuery("(prefers-reduced-motion: reduce)");

@@ -14,11 +14,17 @@ interface Props {
     chartData: ChartDataItem[];
     activeIndex?: number;
     setActiveIndex: (index: number) => void;
+    isMotionReducedOverride?: boolean;
 }
 
 const formatNameInXAxis = (name: string) => name.length > MAX_NAME_LENGTH ? name.slice(0, MAX_NAME_LENGTH) + "..." : name;
 
-export const MainChart = ({chartData, activeIndex, setActiveIndex}: Props): JSX.Element => {
+export const MainChart = ({
+    chartData,
+    activeIndex,
+    setActiveIndex,
+    isMotionReducedOverride,
+}: Props): JSX.Element => {
 
     const handleOnBarClick = useCallback(
         ((_: BarRectangleItem, index: number) => setActiveIndex(index)),
@@ -29,7 +35,7 @@ export const MainChart = ({chartData, activeIndex, setActiveIndex}: Props): JSX.
         return (<div>No data to display.</div>);
     }
 
-    const isMotionReduced = getIsMotionReduced();
+    const isMotionReduced = isMotionReducedOverride ?? getIsMotionReduced();
 
     return (
         <figure className={styles.figure}>

@@ -37,17 +37,66 @@ filtering capabilities.
 
 Properties of [App.tsx](src/App.tsx).
 
-`@property {AppConfig} [appConfig]`: application configuration settings. Defaults to `defaultAppConfig` (
-see [AppConfig.ts](src/AppConfig.ts)) if not provided.
+`@property {AppConfig} [appConfig]`: application configuration settings. Defaults to `defaultAppConfig`
+(see [AppConfig.ts](src/AppConfig.ts)) if not provided.
 
 `@property {DataItem[]} [data]`: array of data to display. If provided, the app will use this data instead of fetching
-from API (see [DataItem.ts](src/api/TriviaApi.ts)).
+from API (see [DataItem.ts](src/types/DataItem.ts)).
+
+`@property {(amount: number) => Promise<DataItem[]>} [fetchQuestions]`: optional custom data fetcher. If provided,
+the dashboard will use this function instead of the built-in [TriviaApi](src/api/TriviaApi.ts) implementation.
+
+`@property {SWRConfiguration} [swrConfigOverrides]`: optional SWR configuration overrides applied on top of defaults
+from [ApiConfig.ts](src/api/ApiConfig.ts) (retry policy, refresh interval etc.).
+
+### Library entry point
+
+For integration into an existing React application or microfrontend host, you can import the library entry:
+
+- `App` / `AppProps` and a helper `createTriviaDashboard` are exported from
+  [entry-library.ts](src/entry-library.ts).
+
+Example usage in a React host app:
+
+```tsx
+import {App, type AppProps} from "trivia-dashboard/entry-library";
+
+const config: AppProps = {
+  appConfig: {
+    // your AppConfig overrides
+  },
+  fetchQuestions: async (amount) => myBackendFetch(amount),
+};
+
+export function TriviaDashboardWrapper() {
+  return <App {...config} />;
+}
+```
+
+Example usage in a non-React host (mounting into an existing DOM node):
+
+```ts
+import {createTriviaDashboard} from "trivia-dashboard/entry-library";
+
+const container = document.getElementById("trivia-root");
+
+if (container) {
+  createTriviaDashboard(container, {
+    data: myPreloadedData,
+  });
+}
+```
 
 ## API Integration
 
 If data isn't provided, the application uses data from an external trivia API (
 see [TriviaApi.ts](src/api/TriviaApi.ts)).
 API configuration can be found in [ApiConfig.ts](src/api/ApiConfig.ts).
+
+You can override the API layer by:
+
+- Providing your own `fetchQuestions` implementation via `App` props.
+- Adjusting SWR behavior via `swrConfigOverrides` (for example, changing retry count or refresh interval).
 
 ## Integration challenges
 
