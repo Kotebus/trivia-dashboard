@@ -10,16 +10,22 @@ const PIE_CHART_OUTER_RADIUS = 80;
 
 interface DetailsChartProps {
     chartData: ChartDataItem[];
+    isMotionReducedOverride?: boolean;
+    isHighContrastOverride?: boolean;
 }
 
-export const DetailsChart = ({chartData}: DetailsChartProps): JSX.Element | null => {
+export const DetailsChart = ({
+    chartData,
+    isMotionReducedOverride,
+    isHighContrastOverride,
+}: DetailsChartProps): JSX.Element | null => {
 
     if (chartData.length === 0) {
         return null;
     }
 
-    const isMotionReduced = getIsMotionReduced();
-    const isHighContrast = getIsHighContrast();
+    const isMotionReduced = isMotionReducedOverride ?? getIsMotionReduced();
+    const isHighContrast = isHighContrastOverride ?? getIsHighContrast();
     const colors = isHighContrast ?
         COLORS_FOR_DIFFICULTIES.contrast : COLORS_FOR_DIFFICULTIES.regular;
 

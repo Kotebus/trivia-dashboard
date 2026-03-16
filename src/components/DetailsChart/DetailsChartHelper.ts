@@ -44,14 +44,7 @@ const CHART_COLORS = [
     'hsl(228, 70%, 50%)'
 ];
 
-const generateRandomColor = (): string => {
-    const hue = Math.floor(Math.random() * 360);
-    return `hsl(${hue}, 70%, 50%)`;
-};
-
 export const getColorForIndex = (index: number): string => {
-    if (index < CHART_COLORS.length) {
-        return CHART_COLORS[index];
-    }
-    return generateRandomColor();
+    const safeIndex = Math.abs(index);
+    return CHART_COLORS[safeIndex % CHART_COLORS.length];
 };
